@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">lab1</string>
+    <string name="descriptin">В этом приложении можно зарегистрироваться, войти и прочитать основную информацию</string>
+    <string name="continue_button">Далее\n</string>
+    <string name="email">Почта</string>
+    <string name="passwrd">Пароль</string>
+    <string name="re_passwrd">Повторить пароль</string>
+
+    <string name="gin">Войти</string>
+    <string name="register">Зарегистрироваться</string>
+    <string name="username">Логин</string>
+
+    <string name="jke">How do you check if a webpage is HTML5?</string>
+    <string name="punchine">Try it out on Internet Explorer</string>
+    <string name="type">programmer</string>
+    <string name="jke_tite">Шутки</string>
+
+</resources>
