@@ -1,16 +1,14 @@
 package com.example.lab1
 
+import android.content.Intent
 import android.os.Bundle
-import android.provider.ContactsContract
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.transition.Visibility
+import com.example.lab1.extensions.User
 import com.example.lab1.extensions.debugging
 
 class   SignUpActivity : AppCompatActivity() {
@@ -23,6 +21,7 @@ class   SignUpActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        debugging("onCreate")
         enableEdgeToEdge()
         setContentView(R.layout.activity_sign_up)
 
@@ -34,35 +33,46 @@ class   SignUpActivity : AppCompatActivity() {
 
 
         cmfirmButtn.setOnClickListener {
-            var warning : TextView = findViewById(R.id.warning)
-            var warning2 : TextView = findViewById(R.id.warning2)
-            var warning3 : TextView = findViewById(R.id.warning3)
-            var warning4 : TextView = findViewById(R.id.warning4)
-            warning.setVisibility(View.GONE)
-            warning2.setVisibility(View.GONE)
-            warning3.setVisibility(View.GONE)
-            warning4.setVisibility(View.GONE)
+            val warning : TextView = findViewById(R.id.warning)
+            val warning2 : TextView = findViewById(R.id.warning2)
+            val warning3 : TextView = findViewById(R.id.warning3)
+            val warning4 : TextView = findViewById(R.id.warning4)
+            var isBad = false
+            warning.visibility = View.GONE
+            warning2.visibility = View.GONE
+            warning3.visibility = View.GONE
+            warning4.visibility = View.GONE
 
-            if (!(passwrd.text.toString().equals(rePasswrd.text.toString()))){
-
-                warning4.setVisibility(View.VISIBLE)
-                warning4.setText("Пароли должны совпадать")
-            }
+//            if (!(passwrd.text.toString().equals(rePasswrd.text.toString()))){
+//
+//                warning4.setVisibility(View.VISIBLE)
+//                warning4.setText("Пароли должны совпадать")
+//            }
             if (login.text.isEmpty()) {
-                warning.setVisibility(View.VISIBLE)
-                warning.setText("Поле не может быть пустым")
+                warning.visibility = View.VISIBLE
+                warning.text = "Поле не может быть пустым"
+                isBad = true
             }
             if (email.text.isEmpty()) {
-                warning2.setVisibility(View.VISIBLE)
-                warning2.setText("Поле не может быть пустым")
+                warning2.visibility = View.VISIBLE
+                warning2.text = "Поле не может быть пустым"
+                isBad = true
             }
             if (passwrd.text.isEmpty()) {
-                warning3.setVisibility(View.VISIBLE)
-                warning3.setText("Поле не может быть пустым")
+                warning3.visibility = View.VISIBLE
+                warning3.text = "Поле не может быть пустым"
+                isBad = true
             }
             if (rePasswrd.text.isEmpty()) {
-                warning4.setVisibility(View.VISIBLE)
-                warning4.setText("Поле не может быть пустым")
+                warning4.visibility = View.VISIBLE
+                warning4.text = "Поле не может быть пустым"
+                isBad = true
+            }
+            if (!isBad){
+                val intent = Intent(this, SignInActivity::class.java)
+                intent.putExtra("email",email.text.toString())
+                intent.putExtra("user", User(email.text.toString(),login.text.toString()))
+                startActivity(intent)
             }
 
 //            if(login.text.length < 3){
@@ -81,5 +91,42 @@ class   SignUpActivity : AppCompatActivity() {
 //            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
 //            insets
 //        }
+    }
+
+    fun toLogin(v : View){
+        val intent = Intent(this, SignInActivity::class.java)
+        startActivity(intent)
+    }
+
+
+
+    override fun onStart() {
+        super.onStart()
+        debugging("onStart")
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        debugging("onRestart")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        debugging("onResume")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        debugging("onPause")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        debugging("onStop")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        debugging("onDestroy")
     }
 }
