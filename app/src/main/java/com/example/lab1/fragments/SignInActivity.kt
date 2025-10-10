@@ -1,4 +1,4 @@
-package com.example.lab1
+package com.example.lab1.fragments
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,6 +8,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import com.example.lab1.R
 import com.example.lab1.extensions.User
 import com.example.lab1.extensions.debugging
 
@@ -103,7 +104,7 @@ class SignInActivity : AppCompatActivity() {
 //                warning2.setText("Почта должна содержать @ и .")
 //            }
             if  (!isBad){
-                val next = Intent(this, HomeActivity::class.java)
+                val next = Intent(this, HomeFragment::class.java)
                 startActivity(next)
             }
 

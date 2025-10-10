@@ -1,48 +1,41 @@
-package com.example.lab1
+package com.example.lab1.fragments
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.lab1.R
 import com.example.lab1.extensions.debugging
-
-class HomeActivity : AppCompatActivity() {
-    lateinit var placeholder: TextView
+import com.example.lab1.databinding.FragmentHomeBinding
+class HomeFragment : Fragment(R.layout.activity_home) {
     lateinit var recyclerView : RecyclerView
     lateinit var messageAdapter : MessageAdapter
 
+    private var _binding: FragmentHomeBinding? = null
+    private val binding: FragmentHomeBinding
+        get() = _binding ?: throw RuntimeException()
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        debugging("onViewCreated")
+        _binding = FragmentHomeBinding.bind(view)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        debugging("onCreate")
-
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_home)
-
-        recyclerView = findViewById(R.id.rv_items)
+        recyclerView = view.findViewById(R.id.rv_items)
         recyclerView.layoutManager =
             LinearLayoutManager(this)
 
         messageAdapter = MessageAdapter(getMockMessages())
         recyclerView.adapter = messageAdapter
         recyclerView.scrollToPosition(0)
-//        recyclerView.scrollToPosition(messageAdapter.getItemCount() - 1)
-
-//        placeholder = findViewById<TextView>(R.id.rv_placeholder)
-//        if (messageAdapter.itemCount > 0){
-//            placeholder.visibility = View.GONE
-//        }
 
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(view.findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
