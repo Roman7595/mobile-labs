@@ -7,37 +7,41 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import com.example.lab1.MainActivity
 import com.example.lab1.R
 import com.example.lab1.extensions.User
 import com.example.lab1.extensions.debugging
 
-class   SignUpActivity : AppCompatActivity() {
+class   SignUpFragment : Fragment(R.layout.activity_sign_up) {
     lateinit var login : EditText
     lateinit var passwrd : EditText
     lateinit var rePasswrd : EditText
 
     lateinit var email : EditText
     lateinit var cmfirmButtn : Button
+    lateinit var toLogin : TextView
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        debugging("onCreate")
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_sign_up)
+        debugging("onViewCreated")
 
-        login = findViewById(R.id.editTextText)
-        passwrd = findViewById(R.id.editTextTextPassword)
-        rePasswrd = findViewById(R.id.editTextTextPassword2)
-        email = findViewById(R.id.editTextTextEmailAddress)
-        cmfirmButtn = findViewById(R.id.button)
+        login = view.findViewById(R.id.editTextText)
+        passwrd = view.findViewById(R.id.editTextTextPassword)
+        rePasswrd = view.findViewById(R.id.editTextTextPassword2)
+        email = view.findViewById(R.id.editTextTextEmailAddress)
+        cmfirmButtn = view.findViewById(R.id.button)
+        toLogin = view.findViewById(R.id.textView)
 
+        toLogin.setOnClickListener{
+            (activity as MainActivity).navigate(MainActivity.JUMP_TO_SIGN_IN)
+        }
 
         cmfirmButtn.setOnClickListener {
-            val warning : TextView = findViewById(R.id.warning)
-            val warning2 : TextView = findViewById(R.id.warning2)
-            val warning3 : TextView = findViewById(R.id.warning3)
-            val warning4 : TextView = findViewById(R.id.warning4)
+            val warning : TextView = view.findViewById(R.id.warning)
+            val warning2 : TextView = view.findViewById(R.id.warning2)
+            val warning3 : TextView = view.findViewById(R.id.warning3)
+            val warning4 : TextView = view.findViewById(R.id.warning4)
             var isBad = false
             warning.visibility = View.GONE
             warning2.visibility = View.GONE
@@ -70,10 +74,10 @@ class   SignUpActivity : AppCompatActivity() {
                 isBad = true
             }
             if (!isBad){
-                val intent = Intent(this, SignInActivity::class.java)
-                intent.putExtra("email",email.text.toString())
-                intent.putExtra("user", User(email.text.toString(),login.text.toString()))
-                startActivity(intent)
+                val args = Bundle()
+                args.putString(MainActivity.EMAIL,email.text.toString())
+                args.putString(MainActivity.LOGIN,login.text.toString())
+                (activity as MainActivity).navigate(MainActivity.JUMP_FROM_SIGN_UP,args)
             }
 
 //            if(login.text.length < 3){
@@ -94,10 +98,7 @@ class   SignUpActivity : AppCompatActivity() {
 //        }
     }
 
-    fun toLogin(v : View){
-        val intent = Intent(this, SignInActivity::class.java)
-        startActivity(intent)
-    }
+
 
 
 
@@ -106,10 +107,6 @@ class   SignUpActivity : AppCompatActivity() {
         debugging("onStart")
     }
 
-    override fun onRestart() {
-        super.onRestart()
-        debugging("onRestart")
-    }
 
     override fun onResume() {
         super.onResume()

@@ -1,26 +1,32 @@
 package com.example.lab1.fragments
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import android.widget.Button
+import android.widget.EditText
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import com.example.lab1.MainActivity
 import com.example.lab1.R
 import com.example.lab1.extensions.debugging
 
-class OnBoardActivity : AppCompatActivity() {
+class OnBoardFragment : Fragment(R.layout.activity_n_bard) {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    lateinit var button : Button
 
-        debugging("onCreate")
 
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_n_bard)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        debugging("onViewCreated")
+
+        button = view.findViewById(R.id.button)
+        button.setOnClickListener {
+            (activity as MainActivity).navigate(MainActivity.JUMP_TO_SIGN_IN)
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(view.findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
@@ -32,10 +38,7 @@ class OnBoardActivity : AppCompatActivity() {
         debugging("onStart")
     }
 
-    override fun onRestart() {
-        super.onRestart()
-        debugging("onRestart")
-    }
+
 
     override fun onResume() {
         super.onResume()
@@ -57,8 +60,4 @@ class OnBoardActivity : AppCompatActivity() {
         debugging("onDestroy")
     }
 
-    fun toLogin(v : View){
-        val intent = Intent(this, SignInActivity::class.java)
-        startActivity(intent)
-    }
 }

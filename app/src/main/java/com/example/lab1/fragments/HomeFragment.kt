@@ -12,23 +12,19 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.lab1.R
 import com.example.lab1.extensions.debugging
-import com.example.lab1.databinding.FragmentHomeBinding
+//import com.example.lab1.databinding.FragmentHomeFragmentBinding
 class HomeFragment : Fragment(R.layout.activity_home) {
     lateinit var recyclerView : RecyclerView
     lateinit var messageAdapter : MessageAdapter
 
-    private var _binding: FragmentHomeBinding? = null
-    private val binding: FragmentHomeBinding
-        get() = _binding ?: throw RuntimeException()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+        super.onCreate(savedInstanceState)
         debugging("onViewCreated")
-        _binding = FragmentHomeBinding.bind(view)
 
         recyclerView = view.findViewById(R.id.rv_items)
         recyclerView.layoutManager =
-            LinearLayoutManager(this)
+            LinearLayoutManager(view.context)
 
         messageAdapter = MessageAdapter(getMockMessages())
         recyclerView.adapter = messageAdapter
@@ -112,10 +108,6 @@ class HomeFragment : Fragment(R.layout.activity_home) {
         debugging("onStart")
     }
 
-    override fun onRestart() {
-        super.onRestart()
-        debugging("onRestart")
-    }
 
     override fun onResume() {
         super.onResume()
@@ -132,8 +124,8 @@ class HomeFragment : Fragment(R.layout.activity_home) {
         debugging("onStop")
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        debugging("onDestroy")
+    override fun onDestroyView() {
+        super.onDestroyView()
+        debugging("onDestroyView")
     }
 }

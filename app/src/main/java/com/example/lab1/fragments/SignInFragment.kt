@@ -1,18 +1,16 @@
 package com.example.lab1.fragments
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import com.example.lab1.MainActivity
 import com.example.lab1.R
-import com.example.lab1.extensions.User
 import com.example.lab1.extensions.debugging
 
-class SignInActivity : AppCompatActivity() {
+class SignInFragment : Fragment(R.layout.activity_sign_in) {
 
     lateinit var passwrd : EditText
 
@@ -20,14 +18,11 @@ class SignInActivity : AppCompatActivity() {
     lateinit var cmfirmButtn : Button
     lateinit var login : TextView
 
+    lateinit var toRegistration : TextView
+
     override fun onStart() {
         super.onStart()
         debugging("onStart")
-    }
-
-    override fun onRestart() {
-        super.onRestart()
-        debugging("onRestart")
     }
 
     override fun onResume() {
@@ -50,38 +45,47 @@ class SignInActivity : AppCompatActivity() {
         debugging("onDestroy")
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         debugging("onCreate")
 
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_sign_in)
 
-        passwrd = findViewById(R.id.editTextTextPassword)
-        email = findViewById(R.id.editTextTextEmailAddress)
-        cmfirmButtn = findViewById(R.id.button)
-        login = findViewById(R.id.textViewlogin1)
+        passwrd = view.findViewById(R.id.editTextTextPassword)
+        email = view.findViewById(R.id.editTextTextEmailAddress)
+        cmfirmButtn = view.findViewById(R.id.button)
+        login = view.findViewById(R.id.textViewlogin1)
+
+        toRegistration = view.findViewById(R.id.textView)
+
+        toRegistration.setOnClickListener{
+            (activity as MainActivity).navigate(MainActivity.JUMP_TO_SIGN_UP)
+        }
+
 
         login.visibility = View.GONE
 
-        val mail = intent.extras?.getString("email")
-        val user : User? = intent.extras?.getSerializable("user") as User?
 
-        if (mail!=null){
-            email.setText(mail)
-        }
-        if (user!=null){
-            login.visibility = View.VISIBLE
-            login.text = buildString {
-                append("Login: ")
-                append(User.Companion.login)
+        if (arguments != null && requireArguments().containsKey(MainActivity.LOGIN) or requireArguments().containsKey(MainActivity.EMAIL)){
+            val mail : String? = requireArguments().getString(MainActivity.EMAIL)
+            val loginName : String? = requireArguments().getString(MainActivity.LOGIN)
+            if (mail!=null){
+                email.setText(mail)
+            }
+            if (loginName!=null){
+                login.visibility = View.VISIBLE
+                login.text = buildString {
+                    append("Login: ")
+                    append(loginName)
+                }
             }
         }
 
+
+
         cmfirmButtn.setOnClickListener {
-            val warning : TextView = findViewById(R.id.warning)
-            val warning2 : TextView = findViewById(R.id.warning2)
+            val warning : TextView = view.findViewById(R.id.warning)
+            val warning2 : TextView = view.findViewById(R.id.warning2)
             warning.visibility = View.GONE
             warning2.visibility = View.GONE
             var isBad = false
@@ -104,17 +108,13 @@ class SignInActivity : AppCompatActivity() {
 //                warning2.setText("Почта должна содержать @ и .")
 //            }
             if  (!isBad){
-                val next = Intent(this, HomeFragment::class.java)
-                startActivity(next)
+                (activity as MainActivity).navigate(MainActivity.JUMP_TO_HOME)
             }
 
 
         }
     }
 
-    fun toReg(v : View){
-        val intent = Intent(this, SignUpActivity::class.java)
-        startActivity(intent)
-    }
+
 
 }

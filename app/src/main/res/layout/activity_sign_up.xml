@@ -32,7 +32,6 @@
             android:layout_marginBottom="10dp"
             android:clickable="true"
             android:focusable="true"
-            android:onClick="toLogin"
 
             android:text="@string/gin"
             android:textColor="@color/secndary_ink"
