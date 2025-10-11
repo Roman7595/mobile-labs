@@ -38,13 +38,7 @@ class MainActivity : AppCompatActivity(R.layout.activity) {
 //            insets
 //        }
 
-        if (savedInstanceState == null) {
-            supportFragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .add(R.id.main, OnBoardFragment::class.java,null)
-                .commit()
 
-        }
 
     }
 
@@ -55,7 +49,7 @@ class MainActivity : AppCompatActivity(R.layout.activity) {
                 supportFragmentManager
                     .beginTransaction()
                     .setReorderingAllowed(true)
-                    .replace(R.id.main, SignInFragment::class.java,null)
+                    .replace(R.id.fragmentContainerView, SignInFragment::class.java,null)
                     .addToBackStack("SignInFragment")
                     .commit()
             }
@@ -65,7 +59,7 @@ class MainActivity : AppCompatActivity(R.layout.activity) {
                 supportFragmentManager
                     .beginTransaction()
                     .setReorderingAllowed(true)
-                    .replace(R.id.main, SignUpFragment::class.java,null)
+                    .replace(R.id.fragmentContainerView, SignUpFragment::class.java,null)
                     .addToBackStack("SignUpFragment")
                     .commit()
 
@@ -76,7 +70,7 @@ class MainActivity : AppCompatActivity(R.layout.activity) {
                 supportFragmentManager
                     .beginTransaction()
                     .setReorderingAllowed(true)
-                    .replace(R.id.main, HomeFragment::class.java,null)
+                    .replace(R.id.fragmentContainerView, HomeFragment::class.java,null)
                     .addToBackStack("HomeFragment")
                     .commit()
             }
@@ -87,7 +81,7 @@ class MainActivity : AppCompatActivity(R.layout.activity) {
                 if (args != null) supportFragmentManager.popBackStack()
                 supportFragmentManager
                     .beginTransaction()
-                    .replace(R.id.main, SignInFragment::class.java,args)
+                    .replace(R.id.fragmentContainerView, SignInFragment::class.java,args)
                     .addToBackStack("SignInFragment")
                     .commit()
 
