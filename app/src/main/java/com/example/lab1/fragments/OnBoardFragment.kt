@@ -3,16 +3,19 @@ package com.example.lab1.fragments
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
-import android.widget.EditText
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import com.example.lab1.MainActivity
+import androidx.navigation.fragment.findNavController
 import com.example.lab1.R
+import com.example.lab1.databinding.FragmentOnBoardBinding
+import com.example.lab1.databinding.FragmentSignUpBinding
 import com.example.lab1.extensions.debugging
 
-class OnBoardFragment : Fragment(R.layout.activity_n_bard) {
-
+class OnBoardFragment : Fragment(R.layout.fragment_on_board) {
+    private var _binding: FragmentOnBoardBinding? = null
+    private val binding: FragmentOnBoardBinding
+        get() = _binding ?: throw RuntimeException()
     lateinit var button : Button
 
 
@@ -21,9 +24,11 @@ class OnBoardFragment : Fragment(R.layout.activity_n_bard) {
 
         debugging("onViewCreated")
 
-        button = view.findViewById(R.id.button)
+        _binding = FragmentOnBoardBinding.bind(view)
+
+        button = binding.button
         button.setOnClickListener {
-            (activity as MainActivity).navigate(MainActivity.JUMP_TO_SIGN_IN)
+             findNavController().navigate(R.id.action_OnBoardFragment_to_signInFragment)
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(view.findViewById(R.id.main)) { v, insets ->
@@ -57,6 +62,7 @@ class OnBoardFragment : Fragment(R.layout.activity_n_bard) {
 
     override fun onDestroy() {
         super.onDestroy()
+        _binding = null
         debugging("onDestroy")
     }
 

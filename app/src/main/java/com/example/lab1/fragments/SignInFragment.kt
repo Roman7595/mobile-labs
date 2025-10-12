@@ -6,12 +6,18 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
+
 import com.example.lab1.MainActivity
 import com.example.lab1.R
+import com.example.lab1.databinding.FragmentSignInBinding
 import com.example.lab1.extensions.debugging
 
-class SignInFragment : Fragment(R.layout.activity_sign_in) {
-
+class SignInFragment : Fragment(R.layout.fragment_sign_in) {
+    private var _binding: FragmentSignInBinding? = null
+    private val binding: FragmentSignInBinding
+        get() = _binding ?: throw RuntimeException()
     lateinit var passwrd : EditText
 
     lateinit var email : EditText
@@ -42,6 +48,7 @@ class SignInFragment : Fragment(R.layout.activity_sign_in) {
 
     override fun onDestroy() {
         super.onDestroy()
+        _binding = null
         debugging("onDestroy")
     }
 
@@ -50,42 +57,41 @@ class SignInFragment : Fragment(R.layout.activity_sign_in) {
 
         debugging("onCreate")
 
+        _binding = FragmentSignInBinding.bind(view)
 
-        passwrd = view.findViewById(R.id.editTextTextPassword)
-        email = view.findViewById(R.id.editTextTextEmailAddress)
-        cmfirmButtn = view.findViewById(R.id.button)
-        login = view.findViewById(R.id.textViewlogin1)
+        passwrd = binding.editTextTextPassword
+        email = binding.editTextTextEmailAddress
+        cmfirmButtn = binding.button
+        login = binding.textViewlogin1
 
-        toRegistration = view.findViewById(R.id.textView)
+        toRegistration = binding.textView
 
         toRegistration.setOnClickListener{
-            (activity as MainActivity).navigate(MainActivity.JUMP_TO_SIGN_UP)
+            findNavController().navigate(R.id.action_signInFragment_to_signUpFragment)
         }
 
 
         login.visibility = View.GONE
 
+        val args : SignInFragmentArgs by navArgs()
 
-        if (arguments != null && requireArguments().containsKey(MainActivity.LOGIN) or requireArguments().containsKey(MainActivity.EMAIL)){
-            val mail : String? = requireArguments().getString(MainActivity.EMAIL)
-            val loginName : String? = requireArguments().getString(MainActivity.LOGIN)
-            if (mail!=null){
-                email.setText(mail)
-            }
-            if (loginName!=null){
-                login.visibility = View.VISIBLE
-                login.text = buildString {
-                    append("Login: ")
-                    append(loginName)
-                }
+        if (args.EMAIL!=null){
+            email.setText(args.EMAIL)
+        }
+        if (args.LOGIN!=null){
+            login.visibility = View.VISIBLE
+            login.text = buildString {
+                append("Login: ")
+                append(args.LOGIN)
             }
         }
 
 
 
+
         cmfirmButtn.setOnClickListener {
-            val warning : TextView = view.findViewById(R.id.warning)
-            val warning2 : TextView = view.findViewById(R.id.warning2)
+            val warning : TextView = binding.warning
+            val warning2 : TextView = binding.warning2
             warning.visibility = View.GONE
             warning2.visibility = View.GONE
             var isBad = false
@@ -108,7 +114,8 @@ class SignInFragment : Fragment(R.layout.activity_sign_in) {
 //                warning2.setText("Почта должна содержать @ и .")
 //            }
             if  (!isBad){
-                (activity as MainActivity).navigate(MainActivity.JUMP_TO_HOME)
+
+                findNavController().navigate(R.id.action_signInFragment_to_homeFragment)
             }
 
 

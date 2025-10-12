@@ -11,16 +11,21 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.lab1.R
+import com.example.lab1.databinding.FragmentHomeBinding
 import com.example.lab1.extensions.debugging
-//import com.example.lab1.databinding.FragmentHomeFragmentBinding
-class HomeFragment : Fragment(R.layout.activity_home) {
+
+class HomeFragment : Fragment(R.layout.fragment_home) {
     lateinit var recyclerView : RecyclerView
     lateinit var messageAdapter : MessageAdapter
-
+    private var _binding: FragmentHomeBinding? = null
+    private val binding: FragmentHomeBinding
+        get() = _binding ?: throw RuntimeException()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         debugging("onViewCreated")
+
+        _binding = FragmentHomeBinding.bind(view)
 
         recyclerView = view.findViewById(R.id.rv_items)
         recyclerView.layoutManager =
@@ -60,14 +65,12 @@ class HomeFragment : Fragment(R.layout.activity_home) {
 
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-            // Specify layout for items
             val view = LayoutInflater.from(parent.context)
                 .inflate(R.layout.card, parent, false)
             return ViewHolder(view)
         }
 
         class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-            // Find views on layout
 
             val joke : TextView = view.findViewById(R.id.starting)
             val punchine : TextView = view.findViewById(R.id.punchine)
@@ -78,7 +81,6 @@ class HomeFragment : Fragment(R.layout.activity_home) {
 
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            // Show data from position item on layout views
             holder.joke.text = messages.get(position).joke
             holder.punchine.text = messages.get(position).punchine
             holder.type.text = messages.get(position).type
@@ -126,6 +128,7 @@ class HomeFragment : Fragment(R.layout.activity_home) {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        _binding = null
         debugging("onDestroyView")
     }
 }

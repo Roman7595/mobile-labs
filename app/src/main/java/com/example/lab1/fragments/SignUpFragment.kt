@@ -1,19 +1,20 @@
 package com.example.lab1.fragments
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.addCallback
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.example.lab1.MainActivity
 import com.example.lab1.R
-import com.example.lab1.extensions.User
+import com.example.lab1.databinding.FragmentSignUpBinding
 import com.example.lab1.extensions.debugging
 
-class   SignUpFragment : Fragment(R.layout.activity_sign_up) {
+class   SignUpFragment : Fragment(R.layout.fragment_sign_up) {
+
     lateinit var login : EditText
     lateinit var passwrd : EditText
     lateinit var rePasswrd : EditText
@@ -22,26 +23,36 @@ class   SignUpFragment : Fragment(R.layout.activity_sign_up) {
     lateinit var cmfirmButtn : Button
     lateinit var toLogin : TextView
 
+    private var _binding: FragmentSignUpBinding? = null
+    private val binding: FragmentSignUpBinding
+        get() = _binding ?: throw RuntimeException()
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         debugging("onViewCreated")
 
-        login = view.findViewById(R.id.editTextText)
-        passwrd = view.findViewById(R.id.editTextTextPassword)
-        rePasswrd = view.findViewById(R.id.editTextTextPassword2)
-        email = view.findViewById(R.id.editTextTextEmailAddress)
-        cmfirmButtn = view.findViewById(R.id.button)
-        toLogin = view.findViewById(R.id.textView)
+        _binding = FragmentSignUpBinding.bind(view)
+
+        login = binding.editTextText
+        passwrd = binding.editTextTextPassword
+        rePasswrd = binding.editTextTextPassword2
+        email = binding.editTextTextEmailAddress
+        cmfirmButtn = binding.button
+        toLogin = binding.textView
+
+        requireActivity().onBackPressedDispatcher.addCallback(this) {
+            findNavController().popBackStack()
+        }
 
         toLogin.setOnClickListener{
-            (activity as MainActivity).navigate(MainActivity.JUMP_TO_SIGN_IN)
+            findNavController().navigate(R.id.action_signUpFragment_to_signInFragment2)
         }
 
         cmfirmButtn.setOnClickListener {
-            val warning : TextView = view.findViewById(R.id.warning)
-            val warning2 : TextView = view.findViewById(R.id.warning2)
-            val warning3 : TextView = view.findViewById(R.id.warning3)
-            val warning4 : TextView = view.findViewById(R.id.warning4)
+            val warning : TextView = binding.warning
+            val warning2 : TextView = binding.warning2
+            val warning3 : TextView = binding.warning3
+            val warning4 : TextView = binding.warning4
             var isBad = false
             warning.visibility = View.GONE
             warning2.visibility = View.GONE
@@ -74,10 +85,12 @@ class   SignUpFragment : Fragment(R.layout.activity_sign_up) {
                 isBad = true
             }
             if (!isBad){
-                val args = Bundle()
-                args.putString(MainActivity.EMAIL,email.text.toString())
-                args.putString(MainActivity.LOGIN,login.text.toString())
-                (activity as MainActivity).navigate(MainActivity.JUMP_FROM_SIGN_UP,args)
+                val action = SignUpFragmentDirections.actionSignUpFragmentToSignInFragment2(
+                    LOGIN = binding.editTextText.text.toString(),
+                    EMAIL = (binding.editTextTextEmailAddress.text.toString()))
+
+                findNavController().navigate(action)
+
             }
 
 //            if(login.text.length < 3){
@@ -97,9 +110,6 @@ class   SignUpFragment : Fragment(R.layout.activity_sign_up) {
 //            insets
 //        }
     }
-
-
-
 
 
     override fun onStart() {
@@ -125,6 +135,7 @@ class   SignUpFragment : Fragment(R.layout.activity_sign_up) {
 
     override fun onDestroy() {
         super.onDestroy()
+        _binding = null
         debugging("onDestroy")
     }
 }
