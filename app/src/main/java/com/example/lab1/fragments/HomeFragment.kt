@@ -5,103 +5,107 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.lab1.R
+import com.example.lab1.api.ApiClient
+import com.example.lab1.databinding.CardBinding
 import com.example.lab1.databinding.FragmentHomeBinding
 import com.example.lab1.extensions.debugging
+import com.example.lab1.models.Joke
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
     lateinit var recyclerView : RecyclerView
-    lateinit var messageAdapter : MessageAdapter
     private var _binding: FragmentHomeBinding? = null
-    private val binding: FragmentHomeBinding
-        get() = _binding ?: throw RuntimeException()
+    private val binding: FragmentHomeBinding get() = _binding!!
+
+    private var _messageAdapter: RecyclerView.Adapter<RecyclerView.ViewHolder>? = null
+    private val messageAdapter: RecyclerView.Adapter<RecyclerView.ViewHolder> get() = _messageAdapter!!
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+        val view = binding.root
+        return view
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         debugging("onViewCreated")
 
-        _binding = FragmentHomeBinding.bind(view)
 
-        recyclerView = view.findViewById(R.id.rv_items)
+        recyclerView = binding.rvItems
         recyclerView.layoutManager =
             LinearLayoutManager(view.context)
 
-        messageAdapter = MessageAdapter(getMockMessages())
+        _messageAdapter = MessageAdapter() as RecyclerView.Adapter<RecyclerView.ViewHolder>
         recyclerView.adapter = messageAdapter
-        recyclerView.scrollToPosition(0)
-
-
-        ViewCompat.setOnApplyWindowInsetsListener(view.findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+        loadJokes()
+        binding.swipeToRefresh.setOnRefreshListener {
+            debugging("Swiped to refreshing")
+            loadJokes()
         }
+
     }
 
 
-    private fun getMockMessages (): MutableList<Joke> {
+    private fun loadJokes() {
+        binding.swipeToRefresh.isRefreshing = true
 
+        lifecycleScope.launch {
+            runCatching {
+                ApiClient.getJokes()
+            }.onSuccess {
+                jokes ->
+                (messageAdapter as MessageAdapter).addItems(jokes)
 
-        val messages : MutableList<Joke> = mutableListOf()
-
-        val joke = getString(R.string.jke)
-        val punchine = getString(R.string.punchine)
-        val type = getString(R.string.type)
-
-        for (i in 1..5) {
-            messages.add(Joke(joke,punchine, type))
+                binding.swipeToRefresh.isRefreshing = false
+            }.onFailure {throwable ->
+                debugging("Server error: ${throwable.message}")
+                binding.swipeToRefresh.isRefreshing = false
+            }
         }
-
-        messages.addAll(messages)
-        messages.addAll(messages)
-        return messages
     }
-    class MessageAdapter (var messages: List<Joke> = listOf()) : RecyclerView.Adapter<MessageAdapter.ViewHolder>(){
+    class MessageAdapter (var jokes: MutableList<Joke> = mutableListOf<Joke>()) : RecyclerView.Adapter<MessageAdapter.ViewHolder>(){
 
+        fun addItems(newJokes: List<Joke>) {
+            var count = 0
+            newJokes.forEach { joke ->
+                if (!jokes.contains(joke)) {
+                    jokes.add(index = 0, element = joke)
+                    count++
+                }
+            }
+            if (count > 0) notifyDataSetChanged()
+        }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.card, parent, false)
+            val view = CardBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+
             return ViewHolder(view)
         }
 
-        class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        class ViewHolder(binding: CardBinding) : RecyclerView.ViewHolder(binding.root) {
 
-            val joke : TextView = view.findViewById(R.id.starting)
-            val punchine : TextView = view.findViewById(R.id.punchine)
-            val type : TextView = view.findViewById(R.id.tag_type)
+            val joke : TextView = binding.starting
+            val punchine : TextView = binding.punchine
+            val type : TextView = binding.tagType
 
         }
 
 
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.joke.text = messages.get(position).joke
-            holder.punchine.text = messages.get(position).punchine
-            holder.type.text = messages.get(position).type
+            holder.joke.text = jokes.get(position).setup
+            holder.punchine.text = jokes.get(position).punchline
+            holder.type.text = jokes.get(position).type
 
 
         }
 
-        override fun getItemCount(): Int = messages.size
-    }
-
-    class Joke(){
-        lateinit var type : String
-
-        lateinit var joke : String
-        lateinit var punchine : String
-
-        constructor(joke: String, punchine: String, type : String) : this() {
-            this.type = type
-            this.joke = joke
-            this.punchine = punchine
-        }
+        override fun getItemCount(): Int = jokes.size
     }
 
 

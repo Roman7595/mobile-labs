@@ -1,4 +1,4 @@
-package com.example.lab1.extensions
+package com.example.lab1.models
 
 import java.io.Serializable
 

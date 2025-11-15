@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     id("androidx.navigation.safeargs.kotlin")
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -56,6 +57,18 @@ dependencies {
     implementation(libs.androidx.navigation.ui)
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.runtime)
+    implementation(libs.androidx.swiperefreshlayout)
+
+
+    implementation(libs.ktor.client.core)
+
+    implementation(libs.ktor.ktor.client.android)
+    implementation(libs.ktor.ktor.client.logging)
+
+
+    implementation(libs.ktor.ktor.client.serialization)
+    implementation(libs.ktor.ktor.client.content.negotiation)
+    implementation(libs.ktor.ktor.serialization.kotlinx.json)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
