@@ -14,5 +14,16 @@
     <string name="punchine">Try it out on Internet Explorer</string>
     <string name="type">programmer</string>
     <string name="jke_tite">Шутки</string>
-
+    <string name="settings_title">Настройки</string>
+    <string name="dark_theme_switch_title">Включить темную тему</string>
+    <string name="settings_file_name_title">Название для файла</string>
+    <string name="save">Сохранить</string>
+    <string name="checkbox_text">Очень важная галочка</string>
+    <string name="delete_text">Удалить</string>
+    <string name="file">Файл с настройками</string>
+    <string name="restore_text">Восстановить</string>
+    <string name="dark_theme">Темная тема</string>
+    <string name="preference_file_key">pref</string>
+    <string name="theme_text">theme</string>
+    <string name="backup_txt_name">backup.txt</string>
 </resources>

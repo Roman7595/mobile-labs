@@ -1,12 +1,16 @@
 package com.example.lab1.fragments
 
+import android.content.Context
 import android.os.Bundle
+import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.lab1.R
@@ -16,8 +20,14 @@ import com.example.lab1.databinding.FragmentHomeBinding
 import com.example.lab1.extensions.debugging
 import com.example.lab1.models.Joke
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.FileOutputStream
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
+    lateinit var name : String
+    lateinit var file : File
+    private val directory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
+
     lateinit var recyclerView : RecyclerView
     private var _binding: FragmentHomeBinding? = null
     private val binding: FragmentHomeBinding get() = _binding!!
@@ -32,9 +42,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
         debugging("onViewCreated")
 
+        val sharedPref =
+            activity?.getSharedPreferences(
+                getString(R.string.preference_file_key),
+                Context.MODE_PRIVATE
+            )
+        name = "${sharedPref?.getString("file_name","32")}.txt"
+
+        file = File(directory, name)
+//        file.writeText("")
+
+        binding.toSettingsButton.setOnClickListener {
+            findNavController().navigate(R.id.action_homeFragment_to_settingsFragment)
+        }
 
         recyclerView = binding.rvItems
         recyclerView.layoutManager =
@@ -60,6 +84,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }.onSuccess {
                 jokes ->
                 (messageAdapter as MessageAdapter).addItems(jokes)
+
+                val sharedPref =
+                    activity?.getSharedPreferences(
+                        getString(R.string.preference_file_key),
+                        Context.MODE_PRIVATE
+                    )
+
+
+                file.writeText(jokes.toString())
+
 
                 binding.swipeToRefresh.isRefreshing = false
             }.onFailure {throwable ->
@@ -135,4 +169,5 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         _binding = null
         debugging("onDestroyView")
     }
+
 }
