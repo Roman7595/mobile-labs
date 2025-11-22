@@ -2,39 +2,38 @@ package com.example.lab1
 
 import android.content.Context
 import android.os.Bundle
-import android.os.Environment
-import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.intPreferencesKey
+
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.lifecycleScope
-import com.example.lab1.SettingsRepo
-import com.example.lab1.api.ApiClient
-import com.example.lab1.extensions.TAG
+import androidx.room.Room
+
 import com.example.lab1.extensions.debugging
-import com.example.lab1.fragments.HomeFragment.MessageAdapter
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.map
+import com.example.lab1.repo.JokeDatabase
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.io.IOException
-import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
 
 
 class MainActivity : AppCompatActivity(R.layout.activity) {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "set")
-
+    lateinit var db : JokeDatabase
     lateinit var settingsRepo : SettingsRepo
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        db = Room.databaseBuilder(
+            applicationContext,
+            JokeDatabase::class.java, "jokes"
+        ).build()
+
+//        lifecycleScope.launch(Dispatchers.IO) {
+//            db.jokeDao().deleteAll()
+//        }
 
         settingsRepo = SettingsRepo(dataStore)
 
@@ -53,8 +52,6 @@ class MainActivity : AppCompatActivity(R.layout.activity) {
         }
 
         enableEdgeToEdge()
-
-
 
     }
 

@@ -6,27 +6,32 @@ import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.lab1.MainActivity
 import com.example.lab1.R
 import com.example.lab1.api.ApiClient
 import com.example.lab1.databinding.CardBinding
 import com.example.lab1.databinding.FragmentHomeBinding
 import com.example.lab1.extensions.debugging
 import com.example.lab1.models.Joke
+import com.example.lab1.repo.JokeDao
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.onEmpty
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
     lateinit var name : String
     lateinit var file : File
     private val directory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
+
+    private lateinit var jokeDao: JokeDao
 
     lateinit var recyclerView : RecyclerView
     private var _binding: FragmentHomeBinding? = null
@@ -42,9 +47,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-
         super.onCreate(savedInstanceState)
         debugging("onViewCreated")
+
+        jokeDao = (activity as MainActivity).db.jokeDao()
 
         val sharedPref =
             activity?.getSharedPreferences(
@@ -54,7 +60,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         name = "${sharedPref?.getString("file_name","32")}.txt"
 
         file = File(directory, name)
-//        file.writeText("")
 
         binding.toSettingsButton.setOnClickListener {
             findNavController().navigate(R.id.action_homeFragment_to_settingsFragment)
@@ -66,46 +71,59 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         _messageAdapter = MessageAdapter() as RecyclerView.Adapter<RecyclerView.ViewHolder>
         recyclerView.adapter = messageAdapter
+
+
         loadJokes()
+
         binding.swipeToRefresh.setOnRefreshListener {
             debugging("Swiped to refreshing")
-            loadJokes()
+            loadJokes(true)
         }
 
     }
 
 
-    private fun loadJokes() {
+    private suspend fun reload(){
+        runCatching {
+            ApiClient.getJokes()
+        }.onSuccess { jokes ->
+            withContext(Dispatchers.IO) {
+                jokeDao.deleteAll()
+                jokeDao.insertAll(jokes)
+                debugging(jokeDao.getAll().size.toString())
+            }
+            file.writeText(jokes.toString())
+        }.onFailure { throwable ->
+            debugging("Server error: ${throwable.message}")
+        }
+    }
+
+    private fun loadJokes(refresh: Boolean = false) {
         binding.swipeToRefresh.isRefreshing = true
 
         lifecycleScope.launch {
-            runCatching {
-                ApiClient.getJokes()
-            }.onSuccess {
-                jokes ->
+            if(refresh){
+                reload()
+            }
+            jokeDao.getAllFlow().onEmpty {
+                reload()
+            }
+
+        }
+
+        lifecycleScope.launch {
+            jokeDao.getAllFlow().collect { jokes ->
                 (messageAdapter as MessageAdapter).addItems(jokes)
-
-                val sharedPref =
-                    activity?.getSharedPreferences(
-                        getString(R.string.preference_file_key),
-                        Context.MODE_PRIVATE
-                    )
-
-
-                file.writeText(jokes.toString())
-
-
-                binding.swipeToRefresh.isRefreshing = false
-            }.onFailure {throwable ->
-                debugging("Server error: ${throwable.message}")
                 binding.swipeToRefresh.isRefreshing = false
             }
         }
     }
+
     class MessageAdapter (var jokes: MutableList<Joke> = mutableListOf<Joke>()) : RecyclerView.Adapter<MessageAdapter.ViewHolder>(){
 
         fun addItems(newJokes: List<Joke>) {
             var count = 0
+            jokes = mutableListOf<Joke>()
             newJokes.forEach { joke ->
                 if (!jokes.contains(joke)) {
                     jokes.add(index = 0, element = joke)

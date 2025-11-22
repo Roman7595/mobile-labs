@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     id("androidx.navigation.safeargs.kotlin")
     alias(libs.plugins.kotlin.serialization)
+//    id ("kotlin-kapt")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -77,4 +79,9 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.kotlinx.coroutines.android)
+
+
+    implementation (libs.androidx.room.runtime)
+    implementation (libs.room.ktx)
+    ksp(libs.androidx.room.compiler)
 }

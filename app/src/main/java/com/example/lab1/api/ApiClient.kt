@@ -64,7 +64,7 @@ object ApiClient : JokeService<Joke> {
             val response : HttpResponse = client.request {
                 method = HttpMethod.Get
                 url{
-                    path("50")
+                    path("3")
                 }
             }
             Log.d("TAG", "loading in ${Thread.currentThread().name} request $response")
