@@ -60,7 +60,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         name = "${sharedPref?.getString("file_name","32")}.txt"
 
         file = File(directory, name)
-
+        if (!file.exists()){
+            file.writeText("")
+        }
         binding.toSettingsButton.setOnClickListener {
             findNavController().navigate(R.id.action_homeFragment_to_settingsFragment)
         }
@@ -92,7 +94,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 jokeDao.insertAll(jokes)
                 debugging(jokeDao.getAll().size.toString())
             }
-            file.writeText(jokes.toString())
+
         }.onFailure { throwable ->
             debugging("Server error: ${throwable.message}")
         }
@@ -107,16 +109,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
             jokeDao.getAllFlow().onEmpty {
                 reload()
-            }
-
-        }
-
-        lifecycleScope.launch {
-            jokeDao.getAllFlow().collect { jokes ->
+            }.collect { jokes ->
+                file.writeText(jokes.toString())
                 (messageAdapter as MessageAdapter).addItems(jokes)
                 binding.swipeToRefresh.isRefreshing = false
             }
+
         }
+
+
     }
 
     class MessageAdapter (var jokes: MutableList<Joke> = mutableListOf<Joke>()) : RecyclerView.Adapter<MessageAdapter.ViewHolder>(){

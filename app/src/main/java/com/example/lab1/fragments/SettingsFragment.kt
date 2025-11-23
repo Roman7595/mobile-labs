@@ -78,7 +78,6 @@ class SettingsFragment : Fragment() {
                 }
                 externalFile.delete()
 
-
             }
             sharedPref?.edit {
                 putBoolean(getString(R.string.theme_text), binding.switch2.isChecked)
